@@ -34,6 +34,14 @@ Kickstart is a marketplace where founders list startups for sale and buyers expl
 - **Server:** Node.js 22, Express, MongoDB Atlas (Mongoose), Redis Cloud, JWT, Joi, Multer, Cloudinary, Courier, Swagger
 - **Hosting:** Vercel (two projects from this repo)
 
+## Architecture
+
+<p align="center">
+  <img src="./docs/architecture.svg" alt="Kickstart architecture" width="100%">
+</p>
+
+Catalogue reads go through the Vercel CDN, then Redis, then MongoDB. Signed-in actions (wishlist, booking) carry a JWT that the API verifies, and admin writes need an admin key. A scheduled health check keeps the free-tier databases active. The diagram source is `docs/architecture.excalidraw`; open it at excalidraw.com to edit.
+
 ## Project structure
 
 ```
