@@ -9,6 +9,7 @@ import { ReactComponent as TimeIcon } from "feather-icons/dist/icons/clock.svg";
 import { ReactComponent as TrendingIcon } from "feather-icons/dist/icons/trending-up.svg";
 import { ReactComponent as ArrowRightIcon } from "images/arrow-right-icon.svg";
 import Async from 'react-async';
+import { getTrending } from '../API_Calls/Product/getProducts';
 
 const Container = tw.div`relative`;
 const Content = tw.div`max-w-screen-xl mx-auto py-20 lg:py-24`;
@@ -55,20 +56,15 @@ const CardMetaFeature = styled.div`
   }
 `;
 
-const loadUsers = () => 
-  fetch("https://kickstart-server.vercel.app/admin/trending")
-    .then(res => (res.ok ? res : Promise.reject(res)))
-    .then(res => res.json())
-
 
 // Shows the trending card. Fetch these from Backend
 function TrendingCard () {
   return (
     <div>
-      <Async promiseFn={loadUsers}>
-        {({ data, err, isLoading }) => {
+      <Async promiseFn={getTrending}>
+        {({ data, error, isLoading }) => {
           if (isLoading) return "Loading..."
-          if (err) return `Something went wrong: ${err.message}`
+          if (error) return null
           if(data)
             return (
               <Container>
@@ -76,12 +72,12 @@ function TrendingCard () {
                   <ThreeColumn>
                     <HeadingColumn>
                       <HeadingInfoContainer>
-                        <HeadingTitle>Trending <HighlightedText>Aquisitions</HighlightedText></HeadingTitle>
+                        <HeadingTitle>Trending <HighlightedText>Acquisitions</HighlightedText></HeadingTitle>
                         <HeadingDescription>
-                          Company got their founders
+                          Startups that found their new owners
                         </HeadingDescription>
                         <PrimaryLink href="/explore">
-                          Get your's <ArrowRightIcon />
+                          Find yours <ArrowRightIcon />
                         </PrimaryLink>
                       </HeadingInfoContainer>
                     </HeadingColumn>

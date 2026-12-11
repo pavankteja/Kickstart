@@ -13,7 +13,7 @@ const slotSchema = new Schema({
   },
   createdAt: {
       type: Date,
-      default: new Date()
+      default: Date.now
   },
   date: {
     type: String

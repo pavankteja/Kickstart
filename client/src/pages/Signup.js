@@ -7,6 +7,8 @@ import { css } from "styled-components/macro"; //eslint-disable-line
 import illustration from "images/signup-illustration.svg";
 import logo from "images/logo1.png";
 import { ReactComponent as SignUpIcon } from "feather-icons/dist/icons/user-plus.svg";
+import { API_URL } from "config.js";
+import { saveToken } from "helpers/auth.js";
 
 const Container = tw(ContainerBase)`min-h-screen bg-primary-900 text-white font-medium flex justify-center -m-8`;
 const Content = tw.div`max-w-screen-xl m-0 sm:mx-20 sm:my-16 bg-white text-gray-900 shadow sm:rounded-lg flex justify-center flex-1`;
@@ -60,7 +62,7 @@ export default function SignUp({
 
   const handleSubmit = async e => {
     e.preventDefault();
-    const response = await fetch("https://kickstart-server.vercel.app/user/signup", {
+    const response = await fetch(`${API_URL}/user/signup`, {
       method: "POST",
       body: JSON.stringify({
         name,email, password, phoneNumber
@@ -70,10 +72,10 @@ export default function SignUp({
       }
     })
     const data = await response.json();
-    
-    localStorage.setItem('token', data.token);
-    if(data.token){
-      window.location.href = '/explore'
+    if (data.token) {
+      saveToken(data.token);
+      window.location.href = '/explore';
+      return;
     }
     setAlert(data.message);
     setRed(1);
@@ -108,7 +110,7 @@ export default function SignUp({
                 }
                 <Input type="text" placeholder="Full Name" onChange={e => setName(e.target.value)}/>
                 <Input type="email" placeholder="Email" onChange={e => setEmail(e.target.value)}/>
-                <Input type="text" placeholder="Phone Number" onChange={e => setPhoneNumber(e.target.value)}/>
+                <Input type="text" placeholder="Phone Number (optional)" onChange={e => setPhoneNumber(e.target.value)}/>
                 <Input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)}/>
                 <SubmitButton type="submit">
                   <SubmitButtonIcon className="icon" />

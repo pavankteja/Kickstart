@@ -1,69 +1,125 @@
-<div id="top"></div>
-
-
-
-
-<!-- PROJECT LOGO -->
-<br />
 <div align="center">
-
-  <img src="./client/public/klogo.jpeg" alt="Logo" width="80" height="80">
-  
+  <img src="./client/public/klogo.jpeg" alt="Kickstart logo" width="80" height="80">
 
   <h3 align="center">Kickstart</h3>
 
   <p align="center">
-    Everything you need to buy and sell startups.
-No hassle.
-   
+    Everything you need to buy and sell startups. No hassle.
+    <br />
+    <a href="https://kickstart-client.vercel.app/"><strong>Live demo</strong></a>
+    ·
+    <a href="https://kickstart-server.vercel.app/apidocs">API docs</a>
+  </p>
 </div>
 
+<p align="center">
+  <img src="./docs/landing.jpg" alt="Kickstart landing page" width="49%">
+  <img src="./docs/explore.jpg" alt="Explore startups" width="49%">
+</p>
 
+## About
 
+Kickstart is a marketplace where founders list startups for sale and buyers explore, shortlist and book a call.
 
-### Built With
+- Browse startups across Fintech, AI, Food and EdTech with stage, revenue, asking price and rating
+- Startup detail pages, wishlist and slot booking
+- Trending acquisitions, a founder reading list, pricing plans and a contact form
+- JWT authentication, plus a one-click guest login
 
-* [React.js]
-* [Tailwindcss]
-* [Nodejs]
-* [Expressjs]
-* [MongoDB]
-* [Redis]
-* [Swagger]
-* [JSON Web Token]
-* [Multer]
+**Guest login:** "Explore as a Guest" on the login page, or `guestuser@gmail.com` / `guestuser`.
 
+## Built with
 
-### Project Link's
+- **Client:** React 17, React Router, Tailwind CSS, twin.macro, styled-components, Framer Motion
+- **Server:** Node.js 22, Express, MongoDB Atlas (Mongoose), Redis Cloud, JWT, Joi, Multer, Cloudinary, Courier, Swagger
+- **Hosting:** Vercel (two projects from this repo)
 
-* [Application Link](https://kickstart-client.vercel.app/)
-* [Swagger Link](https://kickstart-server.vercel.app/apidocs/)
+## Project structure
 
-<!-- GETTING STARTED -->
-## Getting Started
+```
+client/                React app
+  src/API_Calls/       API fetch helpers
+  src/components/      Page sections
+  src/pages/           Routed pages
+  src/helpers/         Auth token and animation helpers
+  src/config.js        API base URL and guest account
+server/                Express API
+  config/              MongoDB, Redis and Cloudinary clients
+  controller/          Route handlers
+  middleware/          Auth, error handling, uploads
+  models/              Mongoose schemas
+  routes/              /admin, /user and /apidocs routes
+  scripts/             Seed script and catalogue data
+  public/api.yaml      Swagger spec
+  test/                API tests
+.github/workflows/     Keep-alive health check
+```
 
-To get a local copy up and running follow these simple example steps.
+## Running locally
 
-### Installation
+**Server**
 
-To Start the application
+```bash
+cd server
+npm install
+cp .env.example .env    # fill in the values below
+npm run dev             # http://localhost:5000/healthcheck
+```
 
-1.  * Go to the server folder
-    * Install Node Modules
-`npm install`
-    * Create a .env file with `MONGODB_URI, TOKEN_SECRET, PORT` variables
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `REDIS_HOSTNAME`, `REDIS_PORT`, `REDIS_PASSWORD` | Redis Cloud cache (optional, the API falls back to MongoDB) |
+| `TOKEN_SECRET` | Signs user JWTs |
+| `ADMIN_KEY` | Required in the `x-admin-key` header to add or delete data |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads on admin routes |
+| `COURIER_API_KEY`, `COURIER_EVENT_ID` | Booking confirmation emails (optional) |
 
-    * Run `npm run dev`
-    * Now you can see a message in terminal as "Server Started at port 5000"
-    
-2.  * Go to the client folder
-    * Install Node Modules
-`npm install`
-    * Run `npm start`
+**Client**
 
-    * Test using Guest user : USERNAME `guestuser@gmail.com` PASSWORD `guestuser`
-3. To check if everything is working correctly "http://localhost:5000/healthcheck"
+```bash
+cd client
+npm install
+npm start               # http://localhost:3000
+```
 
-4. Now you see "OK" message 
-5. Client application serves at "http://localhost:3000"
+The client uses the live API by default. Set `REACT_APP_API_URL=http://localhost:5000` to use a local server.
 
+## Data
+
+The catalogue lives in `server/scripts/data`. All companies and people are fictional.
+
+```bash
+cd server
+npm run seed -- --dry-run --check-links   # validate data and links, writes nothing
+npm run seed -- --yes                     # replace the catalogue and reset the guest account
+npm run seed -- --guest                   # only refill the guest account's wishlist
+```
+
+Seeding never touches other users, their wishlists, bookings or contact requests.
+
+## Tests
+
+```bash
+cd server
+TEST_MONGODB_URI="<separate test database>" npm test
+```
+
+## Deployment
+
+Two Vercel projects point at this repository:
+
+| Project | Root directory | Notes |
+|---|---|---|
+| `kickstart-client` | `client` | Create React App build |
+| `kickstart-server` | `server` | Express on Vercel Functions; add the server variables above |
+
+When a change touches both, deploy the server first.
+
+## Maintenance
+
+- **Keep-alive:** free MongoDB Atlas clusters pause after 30 idle days and free Redis Cloud databases are deleted after 14. `/healthcheck` pings both. It runs daily from the Vercel cron in `server/vercel.json` and twice a day from `.github/workflows/keep-alive.yml`. GitHub disables scheduled workflows after 60 days without commits, so re-enable it from the Actions tab if needed.
+- **Health:** https://kickstart-server.vercel.app/healthcheck should return `"mongo":"ok","redis":"ok"`.
+- **Caching:** catalogue responses are cached for 5 minutes at the CDN and 1 hour in Redis. After editing data directly in MongoDB, changes show up once the cache expires.
+- **Guest account:** if visitors empty its wishlist, run `npm run seed -- --guest`.
+- **Admin routes:** send the `x-admin-key` header. Without `ADMIN_KEY` set on the server they stay closed.

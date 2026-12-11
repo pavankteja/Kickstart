@@ -56,7 +56,7 @@ export default ({
   description = "Kickstart helps startup founders get more fundings for their ideas, sell their built startups, collaboratively get investments from entrepreneurs easily. We also provide services for startups to reach entrepreneurs and pitch their ideas and promote to get investments.",
   primaryButtonText = "Book a Slot",
   primaryButtonUrl = "#",
-  imageSrc = "https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=768&q=80",
+  imageSrc = "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=768&q=80",
   buttonRounded = false,
   imageRounded = true,
   imageBorder = false,

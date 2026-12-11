@@ -26,7 +26,7 @@ export default () => {
               <>
                 <Address>
                   <AddressLine>40 Hills</AddressLine>
-                  <AddressLine>Hitech City, HYD 67584</AddressLine>
+                  <AddressLine>HITEC City, HYD 500081</AddressLine>
                 </Address>
                 <Email>contact@kickstart.com</Email>
                 <Phone>+91 (821) 123-3122</Phone>
@@ -34,12 +34,12 @@ export default () => {
             )
           },
           {
-            title: "Banglore",
+            title: "Bengaluru",
             description: (
               <>
                 <Address>
                   <AddressLine>602 Drive Park</AddressLine>
-                  <AddressLine>Koramngala, BA 62115</AddressLine>
+                  <AddressLine>Koramangala, BLR 560034</AddressLine>
                 </Address>
                 <Email>contact@kickstart.com</Email>
                 <Phone>+91 (921) 991-6988</Phone>
@@ -52,7 +52,7 @@ export default () => {
               <>
                 <Address>
                   <AddressLine>96 NE. Delaware Lane</AddressLine>
-                  <AddressLine>Pala Alto, CA 95820</AddressLine>
+                  <AddressLine>Palo Alto, CA 94301</AddressLine>
                 </Address>
                 <Email>contact@kickstart.com</Email>
                 <Phone>+1 (203) 991-6988</Phone>

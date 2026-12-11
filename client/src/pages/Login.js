@@ -7,6 +7,8 @@ import {css} from "styled-components/macro"; //eslint-disable-line
 import illustration from "images/login-illustration.svg";
 import logo from "images/logo1.png";
 import { ReactComponent as LoginIcon } from "feather-icons/dist/icons/log-in.svg";
+import { API_URL, GUEST_EMAIL, GUEST_PASSWORD } from "config.js";
+import { saveToken } from "helpers/auth.js";
 
 const Container = tw(ContainerBase)`min-h-screen bg-primary-900 text-white font-medium flex justify-center -m-8`;
 const Content = tw.div`max-w-screen-xl m-0 sm:mx-20 sm:my-16 bg-white text-gray-900 shadow sm:rounded-lg flex justify-center flex-1`;
@@ -71,10 +73,8 @@ export default function Login ({
   const [alert, setAlert] = useState("Be excited to explore Startups!");
   const [red, setRed] = useState(0);
 
-  // Login Submit Function
-  const handleSubmit = async e => {
-    e.preventDefault();
-    const response = await fetch("https://kickstart-server.vercel.app/user/login", {
+  const login = async (email, password) => {
+    const response = await fetch(`${API_URL}/user/login`, {
       method: "POST",
       body: JSON.stringify({
         email: email,
@@ -85,16 +85,24 @@ export default function Login ({
       }
     })
     const data = await response.json();
-    // setAlert(data.message);
-    console.log(data);
-    localStorage.setItem('token', data.token);
-    if(data.token){
-      window.location.href = '/explore'
+    if (data.token) {
+      saveToken(data.token);
+      window.location.href = '/explore';
+      return;
     }
-    
-      setAlert(data.message);
-      setRed(1);
-    
+    setAlert(data.message);
+    setRed(1);
+  }
+
+  // Login Submit Function
+  const handleSubmit = e => {
+    e.preventDefault();
+    login(email, password);
+  }
+
+  const guestLogin = e => {
+    e.preventDefault();
+    login(GUEST_EMAIL, GUEST_PASSWORD);
   }
 
   return (
@@ -135,7 +143,10 @@ export default function Login ({
                 <DividerTextContainer>
                 <SocialButtonsContainer>
                     <SocialButton key="Signup" href="/signup">
-                      <span className="text">Dont have an account? Sign Up</span>
+                      <span className="text">Don't have an account? Sign Up</span>
+                    </SocialButton>
+                    <SocialButton key="Guest" href="/explore" onClick={guestLogin}>
+                      <span className="text">Just looking? Explore as a Guest</span>
                     </SocialButton>
                 </SocialButtonsContainer>
                 </DividerTextContainer>

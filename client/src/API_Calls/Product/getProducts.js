@@ -1,18 +1,22 @@
+import { API_URL } from "config.js";
+
+const toJson = res => (res.ok ? res.json() : Promise.reject(res));
+
 // Product API Calls
-export function getProducts () {
-    return fetch("https://kickstart-server.vercel.app/admin/company")
-    .then(res => (res.ok ? res : Promise.reject(res)))
-    .then(res => (res.json()))
+export function getProducts() {
+  return fetch(`${API_URL}/admin/company`).then(toJson);
 }
 
-export function getWishlist (token) {
-    return fetch(`https://kickstart-server.vercel.app/admin/wishlist?token=${token}`)
-    .then(res => (res.ok ? res : Promise.reject(res)))
-    .then(res => (res.json()))
+export function getWishlist(token) {
+  return fetch(`${API_URL}/admin/wishlist`, {
+    headers: { Authorization: `Bearer ${token}` }
+  }).then(toJson);
 }
 
-export function getProductInfo (productId) {
-    return fetch(`https://kickstart-server.vercel.app/admin/companyInfo?companyId=${productId}`)
-    .then(res => (res.ok ? res : Promise.reject(res)))
-    .then(res => (res.json()))
+export function getProductInfo(productId) {
+  return fetch(`${API_URL}/admin/companyInfo?companyId=${encodeURIComponent(productId)}`).then(toJson);
+}
+
+export function getTrending() {
+  return fetch(`${API_URL}/admin/trending`).then(toJson);
 }

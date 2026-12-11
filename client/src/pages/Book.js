@@ -7,7 +7,8 @@ import { css } from "styled-components/macro"; //eslint-disable-line
 import illustration from "images/signup-illustration.svg";
 import logo from "images/logo1.png";
 import { ReactComponent as SignUpIcon } from "feather-icons/dist/icons/corner-up-right.svg";
-import jwt from 'jsonwebtoken';
+import { API_URL } from "config.js";
+import { getUser, getToken } from "helpers/auth.js";
 
 const Container = tw(ContainerBase)`min-h-screen bg-primary-900 text-white font-medium flex justify-center -m-8`;
 const Content = tw.div`max-w-screen-xl m-0 sm:mx-20 sm:my-16 bg-white text-gray-900 shadow sm:rounded-lg flex justify-center flex-1`;
@@ -66,33 +67,23 @@ export default function Book({
   const ampm = [{value: 0, var: 'AM'},{value: 1, var: 'PM'}]
   
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      const user = jwt.decode(token);
-      if(!user) {
-        localStorage.removeItem('token')
-        window.location.href = '/explore'
-      }
-    } else {
-      window.location.href = '/explore'
-    }
-    
+    if (!getUser()) window.location.href = '/explore';
   }, []);
 
   const bookSlot = async (e) => {
     e.preventDefault();
     
-    const response = await fetch("https://kickstart-server.vercel.app/admin/book", {
+    const response = await fetch(`${API_URL}/admin/book`, {
       method: "POST",
       body: JSON.stringify({
-        token: localStorage.getItem('token'), name, date, hour: hourValue, min: minValue, ampm: ampmValue
+        name, date, hour: hourValue, min: minValue, ampm: ampmValue
       }),
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${getToken()}`
       }
     })
     const data = await response.json();
-    console.log(data);
     setRed(data.red);
     setAlert(data.message);
   }

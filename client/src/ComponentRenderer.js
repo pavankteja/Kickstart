@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { Redirect, useParams } from 'react-router-dom';
 
 
 import LoginPage from "pages/Login.js";
@@ -54,26 +54,14 @@ export const components = {
 export default () => {
   const { page, item } = useParams()
 
-  try {
-    let Component = null;
-    if(page === "explore" && item != null){
-      Component= components["page"]["info"].component
-      return <Component productId = {item} />
-        
-    }
-    else if(page != null) {
-      Component= components["page"][page].component
-      return <Component/>
-    }
-    
-
-    if(Component)
-      return <Component/>
-
-    throw new Error("Component Not Found")
+  if (page === "explore" && item != null) {
+    const Component = components.page.info.component
+    return <Component productId={item} />
   }
-  catch (e) {
-    console.log(e)
-    return <div>Error: Component Not Found</div>
-  }
+
+  const route = components.page[page]
+  if (!route) return <Redirect to="/" />
+
+  const Component = route.component
+  return <Component />
 }

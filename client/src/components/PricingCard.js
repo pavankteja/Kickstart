@@ -90,7 +90,7 @@ export default ({
     {
       name: "Pro Plan",
       durationPrices: ["$49", "$199"],
-      mainFeature: "Suited for Production Websites",
+      mainFeature: "For Serious Buyers",
       features: ["Unlimited Companies", "More Access", "24/7 Customer Support", "Priority Assistance", "Lifetime Updates"],
       featured: true
     }

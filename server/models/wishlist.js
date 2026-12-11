@@ -49,4 +49,6 @@ const wishlistSchema = new Schema({
   }
 });
 
+wishlistSchema.index({ userId: 1, companyId: 1 });
+
 module.exports = mongoose.model('Wishlist', wishlistSchema);

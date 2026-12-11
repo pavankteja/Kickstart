@@ -18,7 +18,7 @@ export default () => {
       <Hero
         heading={<>Everything You Need to Buy <HighlightedText>StartUps</HighlightedText></>}
         description="Join 100,000+ entrepreneurs buying and selling startups on the world’s #1 acquisition marketplace. Get instant access to 100,000+ trusted buyers. Big or small, get your startup acquired at the maximum price in as little as 30 days."
-        imageSrc={"https://images.unsplash.com/photo-1589561253898-768105ca91a8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8c3RhcnR1cHxlbnwwfHwwfHw%3D&auto=format&fit=crop&w=500&q=60"}
+        imageSrc={"https://images.unsplash.com/photo-1589561253898-768105ca91a8?auto=format&fit=crop&w=600&q=70"}
         imageCss={imageCss}
         imageDecoratorBlob={true}
         primaryButtonText="Let's Go"
@@ -29,7 +29,7 @@ export default () => {
         heading="Discover your dream startup"
         buttonRounded={false}
         primaryButtonText="See More"
-        imageSrc={"https://images.unsplash.com/photo-1598301257982-0cf014dabbcd?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTN8fHN0YXJ0dXB8ZW58MHx8MHx8&auto=format&fit=crop&w=800&q=100"}
+        imageSrc={"https://images.unsplash.com/photo-1598301257982-0cf014dabbcd?auto=format&fit=crop&w=800&q=75"}
         textOnLeft={false}
       />
       

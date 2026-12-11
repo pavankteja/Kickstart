@@ -5,6 +5,7 @@ import { css } from "styled-components/macro"; //eslint-disable-line
 import { SectionHeading, Subheading as SubheadingBase } from "components/misc/Headings.js";
 import { PrimaryButton as PrimaryButtonBase } from "components/misc/Buttons.js";
 import EmailIllustrationSrc from "images/email-illustration.svg";
+import { API_URL } from "config.js";
 
 const Container = tw.div`relative`;
 const TwoColumn = tw.div`flex flex-col md:flex-row justify-between max-w-screen-xl mx-auto pb-20 md:pb-24`;
@@ -58,7 +59,7 @@ export default ({
   const [red, setRed] = useState(0);
   const handleSubmit = async e => {
     e.preventDefault();
-    const response = await fetch("https://kickstart-server.vercel.app/admin/contact", {
+    const response = await fetch(`${API_URL}/admin/contact`, {
       method: "POST",
       body: JSON.stringify({
         email, fullName, subject, message
@@ -70,7 +71,6 @@ export default ({
     const data = await response.json();
     setAlert(data.message);
     setRed(data.red);
-    console.log(data);
   }
   return (
     <Container>

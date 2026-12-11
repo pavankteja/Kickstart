@@ -1,33 +1,45 @@
 const express = require('express');
-const router = express.Router();
-const multer = require('../routes/multer');
-
+const upload = require('../middleware/upload');
+const { requireAdmin, requireUser } = require('../middleware/auth');
+const { asyncHandler } = require('../middleware/errors');
 const adminController = require('../controller/admin');
 
-// Trending URL Get and Post Request
-router.get('/trending', adminController.getTrending);
-router.post('/trending', adminController.postTrending);
-// Company URL Get and Post Request
-router.get('/company', adminController.getCompany);
-router.post('/company', multer.multerUploads, adminController.postCompany);
-router.post('/company/delete', adminController.deleteCompany);
-// Company Info URL Get
-router.get('/companyInfo', adminController.getCompanyInfo);
-// Contact URL Get and Post Request
-router.get('/contact', adminController.getContact);
-router.post('/contact', adminController.postContact);
-// Pricing Testimonial URL Get and Post Request
-router.get('/pricingTestinomial', adminController.getPricingTestinomial);
-router.post('/pricingTestinomial', adminController.postPricingTestinomial);
-// Blog URL Get and Post Request
-router.get('/blog', adminController.getBlog);
-router.post('/blog', multer.multerUploads, adminController.postBlog);
-// Book URL Post Request
-router.get('/book', adminController.getBook);
-router.post('/book', adminController.postBook);
-// Wishlist URL Get, Post and Delete Request
-router.get('/wishlist', adminController.getWishlist);
-router.post('/wishlist', adminController.postWishlist);
-router.post('/wishlist/delete', adminController.deleteWishlist);
+const router = express.Router();
+
+const cdnCache = (req, res, next) => {
+  res.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400');
+  next();
+};
+
+// Trending acquisitions
+router.get('/trending', cdnCache, asyncHandler(adminController.getTrending));
+router.post('/trending', requireAdmin, asyncHandler(adminController.postTrending));
+
+// Startups
+router.get('/company', cdnCache, asyncHandler(adminController.getCompany));
+router.post('/company', requireAdmin, upload, asyncHandler(adminController.postCompany));
+router.post('/company/delete', requireAdmin, asyncHandler(adminController.deleteCompany));
+router.get('/companyInfo', cdnCache, asyncHandler(adminController.getCompanyInfo));
+
+// Contact requests
+router.get('/contact', requireAdmin, asyncHandler(adminController.getContact));
+router.post('/contact', asyncHandler(adminController.postContact));
+
+// Pricing testimonials
+router.get('/pricingTestinomial', cdnCache, asyncHandler(adminController.getPricingTestinomial));
+router.post('/pricingTestinomial', requireAdmin, asyncHandler(adminController.postPricingTestinomial));
+
+// Blog
+router.get('/blog', cdnCache, asyncHandler(adminController.getBlog));
+router.post('/blog', requireAdmin, upload, asyncHandler(adminController.postBlog));
+
+// Slot bookings
+router.get('/book', requireAdmin, asyncHandler(adminController.getBook));
+router.post('/book', requireUser, asyncHandler(adminController.postBook));
+
+// Wishlist
+router.get('/wishlist', requireUser, asyncHandler(adminController.getWishlist));
+router.post('/wishlist', requireUser, asyncHandler(adminController.postWishlist));
+router.post('/wishlist/delete', requireUser, asyncHandler(adminController.deleteWishlist));
 
 module.exports = router;

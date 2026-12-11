@@ -2,13 +2,18 @@ openapi: 3.0.0
 info:
   version: 1.0.0
   title: Kickstart
-  description: Server for Kickstart
+  description: >-
+    REST API for Kickstart. Catalogue reads are public and CDN-cached.
+    Write routes and private data need the x-admin-key header; wishlist and booking routes need a user JWT
+    (Authorization: Bearer token; the token field in the body is also accepted).
 
 servers:
+  - url: https://kickstart-server.vercel.app
   - url: http://localhost:5000
-  - url: https://kickstart-backend.herokuapp.com
 
 tags:
+  - name: Health
+    description: Liveness and keep-alive checks
   - name: User
     description: API to manage User
   - name: Trending
@@ -103,6 +108,8 @@ paths:
     post:
       summary: Add to trending Companies
       tags: [Trending]
+      security:
+        - adminKey: []
       requestBody:
         description: Data required to add trending company
         required: true
@@ -138,6 +145,8 @@ paths:
     post:
       summary: "Add a Company"
       tags: [Company]
+      security:
+        - adminKey: []
       requestBody:
         description: Data required to add a company
         required: true
@@ -165,6 +174,8 @@ paths:
     post:
       summary: "Delete a Company"
       tags: [Company]
+      security:
+        - adminKey: []
       requestBody:
         description: Data required to delete a company
         required: true
@@ -208,6 +219,8 @@ paths:
     get:
       summary: "Get all messages"
       tags: [Contact]
+      security:
+        - adminKey: []
       responses: 
         "200":
           description: List of messages
@@ -257,6 +270,8 @@ paths:
     post:
       summary: Add a Testinomial
       tags: [Testinomial]
+      security:
+        - adminKey: []
       requestBody:
         description: Data required to add Testinomial
         required: true
@@ -307,6 +322,8 @@ paths:
     post:
       summary: Add a Blog
       tags: [Blog]
+      security:
+        - adminKey: []
       requestBody:
         description: Data required to add Blog
         required: true
@@ -328,10 +345,21 @@ paths:
               schema:
                 type: string
                 example: "Blog validation failed: title: Path `title` is required."
+  /healthcheck:
+    get:
+      summary: Uptime plus MongoDB and Redis status (also used by the keep-alive cron)
+      tags: [Health]
+      responses:
+        "200":
+          description: Both databases answered
+        "503":
+          description: At least one database is unavailable
   /admin/book:
     post:
       summary: Book a Slot
       tags: [Slot]
+      security:
+        - bearerAuth: []
       requestBody:
         description: Data required to book a slot
         required: true
@@ -350,13 +378,15 @@ paths:
     get:
       summary: "Get Wishlist for a User"
       tags: [Wishlist]
+      security:
+        - bearerAuth: []
       parameters:
         - in: query
           name: token
           schema:
             type: string
-          required: true
-          description: Token of User
+          required: false
+          description: User JWT (alternative to the Authorization header)
       responses: 
         "200":
           description: Wishlist of User
@@ -367,6 +397,8 @@ paths:
     post:
       summary: Add a Wishlist
       tags: [Wishlist]
+      security:
+        - bearerAuth: []
       requestBody:
         description: Data required to add Wishlist
         required: true
@@ -392,6 +424,8 @@ paths:
     post:
       summary: "Delete a Company from Wishlist"
       tags: [Wishlist]
+      security:
+        - bearerAuth: []
       requestBody:
         description: Data required to delete a company from Wishlist
         required: true
@@ -415,6 +449,15 @@ paths:
                 example: "Unable to find the company in Wishlist"
 
 components:
+  securitySchemes:
+    adminKey:
+      type: apiKey
+      in: header
+      name: x-admin-key
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     LoginRequest:
       type: object

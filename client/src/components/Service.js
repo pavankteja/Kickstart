@@ -11,7 +11,7 @@ import prototypeIllustrationImageSrc from "../images/prototype-illustration.svg"
 import { ReactComponent as BriefcaseIcon } from "feather-icons/dist/icons/briefcase.svg";
 import { ReactComponent as MoneyIcon } from "feather-icons/dist/icons/dollar-sign.svg";
 import { useHistory } from "react-router-dom";
-import jwt from 'jsonwebtoken';
+import { getUser } from "helpers/auth.js";
 
 export default () => {
   const Subheading = tw.span`uppercase tracking-widest font-bold text-primary-500`;
@@ -20,17 +20,7 @@ export default () => {
   const history = useHistory()
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      const user = jwt.decode(token);
-      if(!user) {
-        localStorage.removeItem('token')
-        history.replace('/login');
-      }
-    } else {
-      history.replace('/login');
-    }
-    
+    if (!getUser()) history.replace('/login');
   }, [history]);
   return (
     <AnimationRevealPage>

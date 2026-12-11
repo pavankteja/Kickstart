@@ -1,75 +1,70 @@
-const express        = require('express');
-const mongoose       = require('mongoose');
-const dotenv         = require('dotenv');
-const bodyParser     = require('body-parser');
-const methodOverride = require('method-override');
-const session        = require('express-session');
-const MongoDBStore   = require('connect-mongodb-session')(session);
-const cors           = require('cors');
-const morgan         = require('morgan');
-const fs             = require('fs');
-const path           = require('path');
-const yaml           = require('yamljs');
-const swaggerui      = require('swagger-ui-express');
-const swaggerDoc     = yaml.load("public/api.yaml");
+require('dotenv').config({ quiet: true });
 
-const app = express();
-const store = new MongoDBStore({
-  uri: process.env.MONGODB_URI,
-  collection: 'sessions'
-});
-// Parsing .env File
-dotenv.config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const morgan = require('morgan');
 
-app.use(express.json());
-app.use(express.static(__dirname + "/public/"));
-app.use(cors());
-const accessLogStream = fs.createWriteStream(path.join("/tmp", "access.log"), { flags: 'a' })
-app.use(morgan(':method :url :status :date[iso] :response-time ms', { stream: accessLogStream}));
-app.use(morgan(':method :url :status :date[iso] :response-time ms'));
-
-// Two routes
+const connectDB = require('./config/db');
+const cache = require('./config/redis');
 const adminRoutes = require('./routes/admin');
 const userRoutes = require('./routes/user');
+const docsRoutes = require('./routes/docs');
+const { asyncHandler, notFound, errorHandler } = require('./middleware/errors');
 
-app.use(bodyParser.urlencoded({extended: true}));
-app.use(methodOverride("_method"));
-app.use(
-  session({
-    secret: 'my secret', 
-    resave: false, 
-    saveUninitialized: false,
-    store: store
-  }))
+const app = express();
 
-// Two Routes
-app.get("/healthcheck", (req, res) => {
-  const healthcheck = {
-		uptime: process.uptime(),
-		message: 'OK',
-		timestamp: Date.now()
-	};
-	try {
-		res.send(healthcheck);
-	} catch (e) {
-		healthcheck.message = e;
-		res.status(503).send();
-	}
-});
-app.use('/apidocs', swaggerui.serve, swaggerui.setup(swaggerDoc));
-app.use("/admin",adminRoutes);
-app.use("/user",userRoutes);
+app.use(cors());
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true }));
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan(':method :url :status :response-time ms'));
+}
 
-const port = process.env.PORT || 5000;
+// Also pinged by the keep-alive cron so the free MongoDB and Redis plans stay active
+app.get('/healthcheck', asyncHandler(async (req, res) => {
+  const started = Date.now();
+  const status = { message: 'OK', uptime: process.uptime(), mongo: 'ok', redis: 'ok' };
 
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(result => {
-    app.listen(port);
-    console.log(`Server started on Port ${port}`);
-  })
-  .catch(err => {
-    console.log(err);
-  });
+  try {
+    await connectDB();
+    await mongoose.connection.db.admin().ping();
+    await mongoose.connection.db.collection('companies').findOne({}, { projection: { _id: 1 } });
+  } catch (err) {
+    status.mongo = err.message;
+  }
+  try {
+    await cache.ping();
+  } catch (err) {
+    status.redis = err.message;
+  }
+
+  const healthy = status.mongo === 'ok' && status.redis === 'ok';
+  if (!healthy) status.message = 'DEGRADED';
+  res.set('Cache-Control', 'no-store');
+  res.status(healthy ? 200 : 503).send({ ...status, ms: Date.now() - started, timestamp: Date.now() });
+}));
+
+app.use('/apidocs', docsRoutes);
+
+app.use(['/admin', '/user'], asyncHandler(async (req, res, next) => {
+  await connectDB();
+  next();
+}));
+app.use('/admin', adminRoutes);
+app.use('/user', userRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+if (require.main === module) {
+  const port = process.env.PORT || 5000;
+  connectDB()
+    .then(() => app.listen(port, () => console.log(`Server started on port ${port}`)))
+    .catch((err) => {
+      console.error(`MongoDB connection failed: ${err.message}`);
+      process.exit(1);
+    });
+}
 
 module.exports = app;

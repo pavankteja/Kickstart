@@ -12,8 +12,10 @@ import HeaderTop from "components/light.js";
 import Footer from "components/Footer.js";
 import AnimationRevealPage from "helpers/AnimationRevealPage.js";
 import { useHistory } from "react-router-dom";
-import jwt from 'jsonwebtoken';
+import useInView from "@owaiswiz/use-in-view";
 import { getProducts } from '../API_Calls/Product/getProducts';
+import { API_URL } from "config.js";
+import { getUser, getToken } from "helpers/auth.js";
 
 const HeaderRow = tw.div`flex justify-between items-center flex-col xl:flex-row`;
 const Header = tw(SectionHeading)``;
@@ -30,11 +32,24 @@ const TabControl = styled.div`
 
 const TabContent = tw(motion.div)`mt-6 flex flex-wrap sm:-mr-10 md:-mr-6 lg:-mr-12`;
 const CardContainer = tw.div`mt-10 w-full sm:w-1/2 md:w-1/3 lg:w-1/4 sm:pr-10 md:pr-6 lg:pr-12`;
-const Card = tw(motion.a)`bg-gray-200 rounded-b block max-w-xs mx-auto sm:max-w-none sm:mx-0`;
+const Card = tw(motion.div)`bg-gray-200 rounded-b block max-w-xs mx-auto sm:max-w-none sm:mx-0`;
 const CardImageContainer = styled.div`
-  ${props => css`background-image: url("${props.imageSrc}");`}
-  ${tw`h-56 xl:h-64 bg-center bg-cover relative rounded-t`}
+  ${props => props.imageSrc && css`background-image: url("${props.imageSrc}");`}
+  ${tw`h-56 xl:h-64 bg-gray-300 bg-center bg-cover relative rounded-t`}
 `;
+
+const LazyCardImage = ({ imageSrc, children }) => {
+  const [ref, inView] = useInView(-300);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (inView) setVisible(true);
+  }, [inView]);
+  return (
+    <CardImageContainer ref={ref} imageSrc={visible ? imageSrc : null}>
+      {children}
+    </CardImageContainer>
+  );
+};
 const CardRatingContainer = tw.div`leading-none absolute inline-flex bg-gray-100 bottom-0 left-0 ml-4 mb-4 rounded-full px-5 py-2 items-end`;
 const CardRating = styled.div`
   ${tw`mr-1 text-sm font-bold flex items-end`}
@@ -47,7 +62,7 @@ const CardHoverOverlay = styled(motion.div)`
   background-color: rgba(255, 255, 255, 0.5);
   ${tw`absolute inset-0 flex justify-center items-center`}
 `;
-const CardButton = tw.a`px-8 py-3 font-bold rounded bg-primary-500 text-gray-100 hocus:bg-primary-700 hocus:text-gray-200 focus:shadow-outline focus:outline-none transition duration-300 text-sm cursor-pointer`;
+const CardButton = tw.button`px-8 py-3 font-bold rounded bg-primary-500 text-gray-100 hocus:bg-primary-700 hocus:text-gray-200 focus:shadow-outline focus:outline-none transition duration-300 text-sm cursor-pointer`;
 
 const CardReview = tw.div`font-medium text-xs text-gray-600`;
 
@@ -79,32 +94,25 @@ export default () => {
   const [activeTab, setActiveTab] = useState("Fintech");
   useEffect(() => {
     // Check if token exist else redirect to ("/login")
-    const token = localStorage.getItem('token');
-    if (token) {
-      const user = jwt.decode(token);
-      if(!user) {
-        localStorage.removeItem('token')
-        history.replace('/login');
-      }
-    } else {
+    if (!getUser()) {
       history.replace('/login');
+      return;
     }
     // Get Products from Backend
-    getProducts().then(data => setData(data));
-    
-  }, [activeTab, history]);
+    getProducts()
+      .then(data => setData(data))
+      .catch(() => setAlert("Unable to load startups right now. Please refresh the page."));
+  }, [history]);
   
   // Add to Wishlist Function
   const addToWishlist = async (companyId,e) => {
     e.preventDefault();
-    const response = await fetch("https://kickstart-server.vercel.app/admin/wishlist", {
+    const response = await fetch(`${API_URL}/admin/wishlist`, {
       method: "POST",
-      body: JSON.stringify({
-        token: localStorage.getItem('token'),
-        companyId
-      }),
+      body: JSON.stringify({ companyId }),
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${getToken()}`
       }
     })
     const data = await response.json();
@@ -155,7 +163,7 @@ export default () => {
               {tabs[tabKey].map((card, index) => (
                 <CardContainer key={index}>
                   <Card className="group" initial="rest" whileHover="hover" animate="rest">
-                    <CardImageContainer imageSrc={card.imageSrc}>
+                    <LazyCardImage imageSrc={card.imageSrc}>
                       <CardRatingContainer>
                         <CardRating>
                           <StarIcon />
@@ -178,7 +186,7 @@ export default () => {
                       >
                         <CardButton onClick={(e) => addToWishlist(card._id,e)}>Add to Wishlist</CardButton>
                       </CardHoverOverlay>
-                    </CardImageContainer>
+                    </LazyCardImage>
                     <CardText>
                       <CardTitle href={`/explore/${card._id}`}>{card.title}</CardTitle>
                       <CardPrice>{card.price}</CardPrice>

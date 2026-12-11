@@ -84,10 +84,12 @@ export default () => {
   const pageItems = 6;
   // Page reloads when the current page is changed
   useEffect(() => {
-    getBlogs(currentPage, pageItems).then(res => { 
-      setData(res.data);
-      setTotalPages(res.Pagination.totalPages);
-    });
+    getBlogs(currentPage, pageItems)
+      .then(res => {
+        setData(res.data);
+        setTotalPages(res.Pagination.totalPages);
+      })
+      .catch(() => setData([]));
   },[currentPage])
 
   // Prev Button
@@ -108,9 +110,6 @@ export default () => {
 
   // Generates the list of page numbers visible on the pagination bar
   const visiblePages = (currentPage, totalPages, step) => {
-    console.log("...", currentPage, typeof currPage)
-    console.log(totalPages, typeof totalPages)
-    console.log(step, typeof step)
     let showingNum = 2 * step + 1;
     let currLeft = currentPage - step;
     let currRight = currentPage + step;
@@ -124,20 +123,20 @@ export default () => {
   // Main Pagination Function
   const createPagination = () => {
     let elements = []; // Generates list of elements to be rendered
-    elements.push(<li><PaginationPrev key={-1} disabled={currentPage === 1} onClick={(e) => prevClick(e)}>Prev</PaginationPrev></li>)
+    elements.push(<li key="prev"><PaginationPrev disabled={currentPage === 1} onClick={(e) => prevClick(e)}>Prev</PaginationPrev></li>)
 
     let [currLeft, currRight] = visiblePages(currentPage, totalPages, 1);
 
     for(let i=currLeft; i<=currRight; i++){
       if(i === currentPage)
-        elements.push(<li><PaginationNumActive key={i}>{i}</PaginationNumActive></li>);
+        elements.push(<li key={i}><PaginationNumActive>{i}</PaginationNumActive></li>);
       else{
-        elements.push(<li><PaginationNum key={i} onClick={(e) => { pageClick(i, e);} }>{i}</PaginationNum></li>);
+        elements.push(<li key={i}><PaginationNum onClick={(e) => { pageClick(i, e);} }>{i}</PaginationNum></li>);
       }
         
     }
 
-    elements.push(<li><PaginationNext key={-2} disabled={currentPage === totalPages} onClick={(e) => nextClick(e)}>Next</PaginationNext></li>)
+    elements.push(<li key="next"><PaginationNext disabled={currentPage === totalPages} onClick={(e) => nextClick(e)}>Next</PaginationNext></li>)
     return elements;
   }
 

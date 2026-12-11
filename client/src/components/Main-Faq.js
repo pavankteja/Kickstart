@@ -41,8 +41,8 @@ const Answer = motion(tw.dd`pointer-events-none text-sm sm:text-base leading-rel
 export default ({
   subheading = "",
   heading = "Questions",
-  description = "Here are some frequently asked questions about our company from our many entrepreneur across the world. Should you have any other questions, feel free to reach out us.",
-  imageSrc = "https://images.unsplash.com/photo-1554232456-8727aae0cfa4?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MXx8Y29tcGFueXxlbnwwfDF8MHx8&auto=format&fit=crop&w=1024&q=80",
+  description = "Here are some frequently asked questions from entrepreneurs across the world. Should you have any other questions, feel free to reach out to us.",
+  imageSrc = "https://images.unsplash.com/photo-1554232456-8727aae0cfa4?auto=format&fit=crop&w=800&q=70",
   imageContain = false,
   imageShadow = true,
   faqs = null
@@ -50,22 +50,22 @@ export default ({
   
   const defaultFaqs = [
     {
-      question: "What is Premium Subscription ?",
+      question: "What is the Premium Subscription?",
       answer:
         "You get unlimited access for all our services and all our companies which are there in the market place."
     },
     {
-      question: "What is Service Subscription ?",
+      question: "What is the Service Subscription?",
       answer:
         "You will get only access to limited companies and also all our services."
     },
     {
-      question: "What services will you provide ?",
+      question: "What services do you provide?",
       answer:
-        "We help entreprenuers to aquire a best company. And for founder we help them to sell their company with more value and much faster"
+        "We help entrepreneurs acquire the right company, and we help founders sell their company faster and at a better value."
     },
     {
-      question: "Where can I reach you for support ?",
+      question: "Where can I reach you for support?",
       answer:
         "We are here to help you. Mail us at service@kickstart.com. Our agent will connect you within 60 min."
     }

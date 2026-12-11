@@ -37,6 +37,7 @@ const companySchema = new Schema({
   }
 });
 
-companySchema.index({title: 1});
+companySchema.index({ title: 1 });
+companySchema.index({ category: 1 });
 
 module.exports = mongoose.model('Company', companySchema);

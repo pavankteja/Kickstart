@@ -24,14 +24,15 @@ const trendingSchema = new Schema({
     required: true
   },
   soldTime: {
-    type: String,
-    required: true
+    type: String
+  },
+  soldAt: {
+    type: Date
   },
   location: {
     type: String,
     required: true
   }
-  
 });
 
 module.exports = mongoose.model('Trending', trendingSchema);

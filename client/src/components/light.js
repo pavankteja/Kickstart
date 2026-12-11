@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import tw from "twin.macro";
 import styled from "styled-components";
 import { css } from "styled-components/macro"; //eslint-disable-line
-import jwt from 'jsonwebtoken';
+import { getUser } from "helpers/auth.js";
 
 import useAnimatedNavToggler from "../helpers/useAnimatedNavToggler.js";
 
@@ -101,25 +101,7 @@ export default ({ roundedHeaderButton = false, logoLink, className, collapseBrea
   const [isToken, setIsToken] = useState(false);
   logoLink = logoLink || defaultLogoLink;
   useEffect(() => {
-    try {
-      const token = localStorage.getItem('token');
-      if (token) {
-        
-        const user = jwt.decode(token);
-        console.log(user);
-        if(user) {
-          setIsToken(true);
-        } else {
-          localStorage.removeItem('token');
-          setIsToken(false);
-        }
-      } else {
-        setIsToken(false);
-      }
-    } catch (e) {
-      console.log(e);
-    }
-    
+    setIsToken(Boolean(getUser()));
   }, [])
 
 

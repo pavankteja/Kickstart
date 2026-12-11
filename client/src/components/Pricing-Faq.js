@@ -40,26 +40,26 @@ const DecoratorBlob2 = styled(SvgDecoratorBlob2)`
 
 export default ({
   subheading = "FAQS",
-  heading = "You have Questions ?",
+  heading = "You have Questions?",
   description = "And we have got answers to all of them.",
   faqs = [
     {
-      question: "What is Premium Subscription ?",
+      question: "What is the Premium Subscription?",
       answer:
         "You get unlimited access for all our services and all our companies which are there in the market place."
     },
     {
-      question: "What is Service Subscription ?",
+      question: "What is the Service Subscription?",
       answer:
         "You will get only access to limited companies and also all our services."
     },
     {
-      question: "What services will you provide ?",
+      question: "What services do you provide?",
       answer:
-        "We help entreprenuers to aquire a best company. And for founder we help them to sell their company with more value and much faster"
+        "We help entrepreneurs acquire the right company, and we help founders sell their company faster and at a better value."
     },
     {
-      question: "Where can I reach you for support ?",
+      question: "Where can I reach you for support?",
       answer:
         "We are here to help you. Mail us at service@kickstart.com. Our agent will connect you within 60 min."
     }

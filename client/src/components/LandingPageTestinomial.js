@@ -76,23 +76,23 @@ export default ({
   const defaultTestimonials = [
     {
       imageSrc:
-        "https://images.unsplash.com/photo-1535954906091-59dea18fac73?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8NzB8fGNvbXBhbnklMjBsb2dvc3xlbnwwfDJ8MHx8&auto=format&fit=crop&w=1024&q=80",
+        "https://images.unsplash.com/photo-1535954906091-59dea18fac73?auto=format&fit=crop&w=800&q=70",
       profileImageSrc:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=3.25&w=512&h=512&q=80",
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=facearea&facepad=3.25&w=256&h=256&q=70",
       quote:
-        "It's a great platform for selling your startup. After listing True over 50 buyers reach out to us. We could not expected such a strong response from so many buyers so quickly but it helped us to find a new home for our startup. ",
-      customerName: "Charlotte Hale",
-      customerTitle: "CEO, True Inc."
+        "Kickstart is a great platform for selling a startup. Within a week of listing, over 50 buyers reached out to us. We did not expect such a strong response so quickly, and it helped us find the right new home for our product.",
+      customerName: "Sara Lindqvist",
+      customerTitle: "Founder, Shelfwise"
     },
     {
       imageSrc:
-        "https://images.unsplash.com/photo-1594230381579-ac3600dbd55c?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8ODh8fGNvbXBhbnklMjBsb2dvc3xlbnwwfDJ8MHx8&auto=format&fit=crop&w=1024&q=80",
+        "https://images.unsplash.com/photo-1594230381579-ac3600dbd55c?auto=format&fit=crop&w=800&q=70",
       profileImageSrc:
-        "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2.25&w=512&h=512&q=80",
+        "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=facearea&facepad=2.25&w=256&h=256&q=70",
       quote:
-        "I had 15+ folks reach out to me. I was completely blown away by how easy it's been to reach these prospective buyers. We weren't necessarily looking to sell but MicroAcquire has been A+. From start to finish, we were acquired within 30 days at full asking price.",
-      customerName: "Adam Cuppy",
-      customerTitle: "Founder, Barbican centre"
+        "I had 15+ folks reach out to me. I was completely blown away by how easy it's been to reach these prospective buyers. We weren't necessarily looking to sell, but Kickstart has been A+. From start to finish, we were acquired within 30 days at full asking price.",
+      customerName: "Marcus Reid",
+      customerTitle: "Founder, Routewise"
     }
   ];
 

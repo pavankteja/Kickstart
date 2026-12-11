@@ -1,0 +1,19 @@
+# Keeps the free MongoDB Atlas and Redis Cloud plans active
+name: Keep alive
+
+on:
+  schedule:
+    - cron: '17 3,15 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Deep health check
+        run: |
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 20 --max-time 60 \
+            https://kickstart-server.vercel.app/healthcheck
+      - name: Warm the frontend
+        run: curl --fail --silent --show-error --output /dev/null --max-time 60 https://kickstart-client.vercel.app/

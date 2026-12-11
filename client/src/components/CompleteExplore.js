@@ -7,6 +7,7 @@ import AnimationRevealPage from "helpers/AnimationRevealPage.js";
 import HeaderTop from "components/light.js";
 import Footer from "./Footer.js";
 import { ReactComponent as CheckboxIcon } from "feather-icons/dist/icons/check-circle.svg";
+import { useHistory } from "react-router-dom";
 import { getProductInfo } from '../API_Calls/Product/getProducts';
 
 const Container = tw.div`relative`;
@@ -55,11 +56,14 @@ const SubheadingStats = tw(SubheadingBase)`text-blue-800 text-center`;
 export default ({
   productId
 }) => {
+  const history = useHistory();
   const [data, setData] = useState({});
+  const reviews = parseInt(data.reviews, 10);
+  const scaled = factor => (reviews ? `${(reviews * factor).toLocaleString()}+` : "");
   const stats = [
     {
       key: "Clients",
-      value: (parseInt(data.reviews)*2).toString()+"+",
+      value: scaled(2),
     },
     {
       key: "Revenue",
@@ -67,16 +71,15 @@ export default ({
     },
     {
       key: "Employees",
-      value: (parseInt(data.reviews)*5).toString()+"+",
+      value: scaled(5),
     },
   ]
 
   useEffect(() => {
-    getProductInfo(productId).then(data => { 
-      setData(data);
-      return data; 
-    });
-  })
+    getProductInfo(productId)
+      .then(info => setData(info))
+      .catch(() => history.replace("/explore"));
+  }, [productId, history]);
 
   return (
     <AnimationRevealPage>
@@ -97,11 +100,11 @@ export default ({
                 </Feature>
                 <Feature key={2}>
                   <FeatureIcon />
-                  <FeatureText>{`Price: ${data.price}`}</FeatureText>
+                  <FeatureText>{`Price: ${data.price || ""}`}</FeatureText>
                 </Feature>
                 <Feature key={3}>
                   <FeatureIcon />
-                  <FeatureText>{`Rating: ${data.rating}`}</FeatureText>
+                  <FeatureText>{`Rating: ${data.rating || ""}`}</FeatureText>
                 </Feature>
               </FeatureList>
           </TextContent>
