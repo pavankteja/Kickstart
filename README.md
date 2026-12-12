@@ -13,8 +13,7 @@
 </div>
 
 <p align="center">
-  <img src="./docs/landing.jpg" alt="Kickstart landing page" width="49%">
-  <img src="./docs/explore.jpg" alt="Explore startups" width="49%">
+  <img src="./docs/architecture.svg" alt="Kickstart architecture" width="100%">
 </p>
 
 ## About
@@ -28,19 +27,31 @@ Kickstart is a marketplace where founders list startups for sale and buyers expl
 
 **Guest login:** "Explore as a Guest" on the login page, or `guestuser@gmail.com` / `guestuser`.
 
+## Screenshots
+
+<p align="center">
+  <img src="./docs/landing.jpg" alt="Kickstart landing page" width="49%">
+  <img src="./docs/explore.jpg" alt="Explore startups" width="49%">
+</p>
+
+## How it works
+
+The diagram at the top shows the full flow:
+
+- **Browsing:** the React client calls the API through the Vercel CDN, which serves catalogue pages from a 5-minute edge cache.
+- **Reads:** on a cache miss the Express API checks Redis (1 hour TTL) and falls back to MongoDB Atlas.
+- **Auth:** wishlist and booking requests carry a JWT that the API verifies; adding or deleting data needs the admin key.
+- **Side services:** Cloudinary stores uploaded images and Courier sends booking emails.
+- **Keep-alive:** a Vercel cron and a GitHub Actions workflow call `/healthcheck`, which pings MongoDB and Redis so the free tiers stay active.
+- **Data:** `npm run seed` loads the startup catalogue, blog list and guest account.
+
+The diagram source is `docs/architecture.excalidraw`; open it at excalidraw.com to edit.
+
 ## Built with
 
 - **Client:** React 17, React Router, Tailwind CSS, twin.macro, styled-components, Framer Motion
 - **Server:** Node.js 22, Express, MongoDB Atlas (Mongoose), Redis Cloud, JWT, Joi, Multer, Cloudinary, Courier, Swagger
 - **Hosting:** Vercel (two projects from this repo)
-
-## Architecture
-
-<p align="center">
-  <img src="./docs/architecture.svg" alt="Kickstart architecture" width="100%">
-</p>
-
-Catalogue reads go through the Vercel CDN, then Redis, then MongoDB. Signed-in actions (wishlist, booking) carry a JWT that the API verifies, and admin writes need an admin key. A scheduled health check keeps the free-tier databases active. The diagram source is `docs/architecture.excalidraw`; open it at excalidraw.com to edit.
 
 ## Project structure
 
